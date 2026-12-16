@@ -4,7 +4,7 @@ Chrome- ja Edge-lisäosa, joka tuo tärkeät kohdat esiin Wilmassa ja itslearnin
 
 | Apuri | Missä | Mitä se tekee |
 |---|---|---|
-| Keskeneräiset suoritukset | Wilma | Keskeneräinen suoritus näkyy vaaleanpunaisena ja O-merkintä keltaisena. |
+| Keskeneräiset suoritukset | Wilma | Keskeneräinen suoritus näkyy vaaleanpunaisena. Keltainen (O) tarkoittaa, että suoritus etenee mutta ei ole valmis. |
 | Arvioimattomat palautukset | itslearning, arviointimatriisi | Palautus, jota ei ole arvioitu, näkyy keltaisena. |
 | Sarakkeiden valinta | Wilma, tuntimerkinnät | **Sarakkeet**-painikkeesta valitaan, mitkä sarakkeet näkyvät. |
 

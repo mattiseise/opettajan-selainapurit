@@ -1,7 +1,8 @@
 /*
  * Wilma, suoritukset. Ehdot ovat samat kuin Matin Tampermonkey-skriptissä:
  *   keskeneräinen  linkki, jolla on luokka "failed" (vaaleanpunainen, väri tiedostossa korostus.css)
- *   O-merkintä     solu td.shrink, jonka teksti alkaa O-kirjaimella (keltainen merkinnän kehys)
+ *   O-merkintä     suoritus etenee mutta ei ole valmis: solu td.shrink, jonka teksti alkaa
+ *                  O-kirjaimella (keltainen merkinnän kehys)
  */
 (() => {
   'use strict';
