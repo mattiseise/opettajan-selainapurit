@@ -11,7 +11,7 @@
   const POLKU = /^\/(?:![^/]+\/)?(?:groups|profiles\/classes)\/.+\/attendance/;
   const NIMIOTSIKOT = new Set(['nimi', 'name', 'namn']);
   const TYYLI = `
-    :host { all: initial; position: fixed; top: 120px; right: 16px; z-index: 99999; }
+    :host { all: initial; position: fixed; z-index: 99999; }
     * { box-sizing: border-box; font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; }
     button { min-height: 36px; padding: 6px 14px; border: 1.5px solid #3f1424; border-radius: 999px;
       background: #fff; color: #3f1424; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -19,12 +19,16 @@
     button.paa { background: #3f1424; color: #fff; }
     button.paa:hover { background: #2d1f21; }
     :focus-visible { outline: 3px solid #3f1424; outline-offset: 2px; }
-    .avaa { display: block; margin-left: auto; }
-    section { width: 270px; margin-top: 8px; padding: 14px; border: 1.5px solid #3f1424;
+    .palkki { display: flex; gap: 4px; touch-action: none; }
+    .avaa { white-space: nowrap; }
+    .siirra { padding: 6px 10px; cursor: grab; }
+    .vedetaan button { cursor: grabbing; }
+    section { position: absolute; display: flex; flex-direction: column; width: 270px; padding: 14px; border: 1.5px solid #3f1424;
       background: #fff; color: #000; font-size: 14px; line-height: 1.4; }
     [hidden] { display: none !important; }
     h2 { margin: 0 0 8px; color: #3f1424; font-size: 16px; line-height: 1.2; }
-    ul { max-height: 46vh; margin: 0 0 12px; padding: 0; overflow: auto; list-style: none; }
+    ul { flex: 1 1 auto; min-height: 60px; margin: 0 0 12px; padding: 0; overflow: auto; list-style: none; }
+    section button { flex: none; align-self: flex-start; }
     label { display: flex; align-items: center; gap: 10px; min-height: 30px; cursor: pointer;
       overflow-wrap: anywhere; }
     input { flex: none; width: 18px; height: 18px; margin: 0 0 0 4px; accent-color: #3f1424; }
@@ -32,6 +36,8 @@
 
   const OHJE = 'Tiedot pysyvät Wilmassa. Valinta muuttaa vain omaa näkymääsi.';
   const PIILOSSA = 'data-apuri-piilossa';
+  const LEVEYS = 'data-apuri-leveys';
+  const REUNA = 16;
   const siisti = (teksti) => (teksti ?? '').replace(/\s+/g, ' ').trim();
   let paneeli = null;
 
@@ -41,50 +47,64 @@
         .some((solu) => NIMIOTSIKOT.has(siisti(solu.textContent).toLowerCase())));
   }
 
-  function naytaKaikki() {
-    document.querySelectorAll(`[${PIILOSSA}]`).forEach((solu) => solu.removeAttribute(PIILOSSA));
+  function palautaSolu(solu) {
+    solu.removeAttribute(PIILOSSA);
+    if (!solu.hasAttribute(LEVEYS)) return;
+    solu.colSpan = Number(solu.getAttribute(LEVEYS));
+    solu.removeAttribute(LEVEYS);
   }
 
-  /** Rivin solut ja niiden paikat. Yhdistetty solu (colspan) vie monta saraketta. */
-  function asemat(rivi) {
-    let sarake = 0;
-    return [...rivi.cells].map((solu) => {
-      const alku = sarake;
-      sarake += solu.colSpan;
-      return { solu, alku, loppu: sarake - 1 };
-    });
+  function naytaKaikki() {
+    document.querySelectorAll(`[${PIILOSSA}], [${LEVEYS}]`).forEach(palautaSolu);
   }
 
   /**
-   * Voiko sarakkeet piilottaa niin, että otsikot ja luvut pysyvät kohdakkain? Kesken rivin oleva solu
-   * ei saa ulottua usealle riville eikä olla puoliksi piilotettu.
+   * Jokaisen solun todellinen paikka: ensimmäinen sarake ja leveys. Yhdistetty solu voi viedä monta
+   * saraketta (colspan) tai jatkua alemmille riveille (rowspan), jolloin se siirtää niiden soluja.
    */
-  function kohdistuu(rivit, piilossa) {
-    return rivit.every((solut) => solut.slice(0, -1).every(({ solu, alku, loppu }) => {
-      let maara = 0;
-      for (let i = alku; i <= loppu; i += 1) if (piilossa.has(i)) maara += 1;
-      return solu.rowSpan === 1 && (maara === 0 || maara === loppu - alku + 1);
-    }));
-  }
-
-  function rajaa(taulukko, piilotetut) {
-    const otsikot = asemat(taulukko.tHead.rows[0])
-      .map(({ solu, alku, loppu }) => ({ nimi: siisti(solu.textContent), alku, loppu }))
-      .filter(({ nimi }) => nimi);
-    const piilossa = new Set();
-    for (const { nimi, alku, loppu } of otsikot) {
-      if (piilotetut.has(nimi)) for (let i = alku; i <= loppu; i += 1) piilossa.add(i);
-    }
-    const rivit = [...taulukko.rows].map(asemat);
-    const onnistuu = !piilossa.size || kohdistuu(rivit, piilossa);
-    for (const solut of rivit) {
-      for (const { solu, alku, loppu } of solut) {
-        let piiloon = onnistuu;
-        for (let i = alku; i <= loppu; i += 1) if (!piilossa.has(i)) piiloon = false;
-        solu.toggleAttribute(PIILOSSA, piiloon);
+  function asemat(taulukko) {
+    const tulos = [];
+    for (const osa of [taulukko.tHead, ...taulukko.tBodies, taulukko.tFoot]) {
+      let jatkuvat = new Map(); // sarake -> montako riviä ylempi solu vielä jatkuu
+      for (const rivi of osa?.rows ?? []) {
+        const seuraavat = new Map([...jatkuvat].filter(([, n]) => n > 1).map(([i, n]) => [i, n - 1]));
+        let alku = 0;
+        for (const solu of rivi.cells) {
+          while (jatkuvat.has(alku)) alku += 1;
+          const leveys = solu.colSpan;
+          const rivit = solu.rowSpan === 0 ? Infinity : solu.rowSpan;
+          if (rivit > 1) for (let i = 0; i < leveys; i += 1) seuraavat.set(alku + i, rivit - 1);
+          tulos.push({ solu, rivi, alku, leveys });
+          alku += leveys;
+        }
+        jatkuvat = seuraavat;
       }
     }
-    return { nimet: otsikot.map(({ nimi }) => nimi), onnistuu };
+    return tulos;
+  }
+
+  /** Piilottaa valitut sarakkeet ja palauttaa taulukon sarakkeiden nimet. */
+  function rajaa(taulukko, piilotetut) {
+    for (const rivi of taulukko.rows) [...rivi.cells].forEach(palautaSolu);
+    const solut = asemat(taulukko);
+    const otsikot = solut.filter(({ rivi }) => rivi === taulukko.tHead.rows[0])
+      .map(({ solu, alku, leveys }) => ({ nimi: siisti(solu.textContent), alku, leveys }))
+      .filter(({ nimi }) => nimi);
+    const piilossa = new Set();
+    for (const { nimi, alku, leveys } of otsikot) {
+      if (piilotetut.has(nimi)) for (let i = 0; i < leveys; i += 1) piilossa.add(alku + i);
+    }
+    for (const { solu, alku, leveys } of solut) {
+      let nakyvia = 0;
+      for (let i = 0; i < leveys; i += 1) if (!piilossa.has(alku + i)) nakyvia += 1;
+      if (nakyvia === 0) {
+        solu.setAttribute(PIILOSSA, '');
+      } else if (nakyvia < leveys) {
+        solu.setAttribute(LEVEYS, leveys);
+        solu.colSpan = nakyvia;
+      }
+    }
+    return otsikot.map(({ nimi }) => nimi);
   }
 
   function luo(tagi, ominaisuudet = {}, ...lapset) {
@@ -106,6 +126,8 @@
     }
   }
 
+  const rajoissa = (luku) => Math.min(1, Math.max(0, luku));
+
   function luoPaneeli() {
     const isanta = document.createElement('div');
     isanta.id = 'opettajan-apurit-sarakkeet';
@@ -122,11 +144,84 @@
       viesti);
     osio.setAttribute('aria-labelledby', 'otsikko');
 
+    const siirra = luo('button', { type: 'button', className: 'siirra', textContent: '⠿',
+      title: 'Siirrä painiketta vetämällä tai nuolinäppäimillä' });
+    siirra.setAttribute('aria-label', siirra.title);
+    const palkki = luo('div', { className: 'palkki' }, siirra, avaa);
+
+    // Paikka on osuus ikkunan vapaasta tilasta (0 = vasen tai ylä, 1 = oikea tai ala).
+    let paikka = { x: 1, y: 1 };
+    const tila = () => ({
+      leveys: Math.max(1, innerWidth - palkki.offsetWidth - 2 * REUNA),
+      korkeus: Math.max(1, innerHeight - palkki.offsetHeight - 2 * REUNA),
+    });
+    function sijoita(uusi) {
+      if (Number.isFinite(uusi?.x) && Number.isFinite(uusi?.y)) {
+        paikka = { x: rajoissa(uusi.x), y: rajoissa(uusi.y) };
+      }
+      const { leveys, korkeus } = tila();
+      isanta.style.left = `${REUNA + paikka.x * leveys}px`;
+      isanta.style.top = `${REUNA + paikka.y * korkeus}px`;
+      const alhaalla = paikka.y > 0.5;
+      const oikealla = paikka.x > 0.5;
+      osio.style.inset = `${alhaalla ? 'auto' : 'calc(100% + 8px)'} ${oikealla ? '0' : 'auto'} `
+        + `${alhaalla ? 'calc(100% + 8px)' : 'auto'} ${oikealla ? 'auto' : '0'}`;
+      const ylapuolella = REUNA + paikka.y * korkeus;
+      const vapaana = alhaalla ? ylapuolella : innerHeight - ylapuolella - palkki.offsetHeight;
+      osio.style.maxHeight = `${Math.max(180, vapaana - 2 * REUNA)}px`;
+    }
+    const siirraPikseleina = (dx, dy, alusta = paikka) => {
+      const { leveys, korkeus } = tila();
+      sijoita({ x: alusta.x + dx / leveys, y: alusta.y + dy / korkeus });
+    };
+    const tallennaPaikka = () => chrome.storage.local.set({ paikka }).catch(() => {});
+
+    let veto = null;
+    let vedettiin = false;
+    palkki.addEventListener('pointerdown', (tapahtuma) => {
+      vedettiin = false;
+      if (tapahtuma.button !== 0) return;
+      veto = { x: tapahtuma.clientX, y: tapahtuma.clientY, alusta: paikka };
+      // Nopea veto karkaa painikkeen päältä, joten liikettä seurataan koko ikkunassa.
+      addEventListener('pointermove', veda);
+      addEventListener('pointerup', lopeta);
+      addEventListener('pointercancel', lopeta);
+    });
+    function veda(tapahtuma) {
+      const dx = tapahtuma.clientX - veto.x;
+      const dy = tapahtuma.clientY - veto.y;
+      if (!vedettiin) {
+        if (Math.hypot(dx, dy) < 5) return;
+        vedettiin = true;
+        palkki.classList.add('vedetaan');
+        oma.vedetaan = true;
+      }
+      siirraPikseleina(dx, dy, veto.alusta);
+    }
+    function lopeta(tapahtuma) {
+      removeEventListener('pointermove', veda);
+      removeEventListener('pointerup', lopeta);
+      removeEventListener('pointercancel', lopeta);
+      if (vedettiin && tapahtuma.isTrusted) tallennaPaikka();
+      veto = null;
+      oma.vedetaan = false;
+      palkki.classList.remove('vedetaan');
+    }
+    siirra.addEventListener('keydown', (tapahtuma) => {
+      const suunta = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[tapahtuma.key];
+      if (!suunta) return;
+      tapahtuma.preventDefault();
+      siirraPikseleina(...suunta);
+      if (tapahtuma.isTrusted) tallennaPaikka();
+    });
+    const ikkunaMuuttui = () => { if (isanta.isConnected) sijoita(); };
+    addEventListener('resize', ikkunaMuuttui);
+
     const nayta = (auki) => {
       osio.hidden = !auki;
       avaa.setAttribute('aria-expanded', String(auki));
     };
-    avaa.addEventListener('click', () => nayta(osio.hidden));
+    avaa.addEventListener('click', () => { if (!vedettiin) nayta(osio.hidden); });
     juuri.addEventListener('keydown', (tapahtuma) => {
       if (tapahtuma.key !== 'Escape' || osio.hidden) return;
       nayta(false);
@@ -136,13 +231,15 @@
     const tyyli = new CSSStyleSheet();
     tyyli.replaceSync(TYYLI);
     juuri.adoptedStyleSheets = [tyyli];
-    juuri.append(avaa, osio);
+    juuri.append(palkki, osio);
     document.body.append(isanta);
-    return { isanta, avaa, lista, viesti, nimet: '', piilotetut: new Set() };
+    const oma = { isanta, avaa, lista, viesti, sijoita, nimet: '', piilotetut: new Set(), vedetaan: false,
+      poista() { removeEventListener('resize', ikkunaMuuttui); isanta.remove(); } };
+    return oma;
   }
 
-  function paivitaPaneeli(nimet, piilotetut, onnistuu) {
-    if (paneeli && !paneeli.isanta.isConnected) paneeli = null;
+  function paivitaPaneeli(nimet, piilotetut, paikka) {
+    if (paneeli && !paneeli.isanta.isConnected) { paneeli.poista(); paneeli = null; }
     paneeli ??= luoPaneeli();
     paneeli.piilotetut = piilotetut;
     const avain = JSON.stringify(nimet);
@@ -164,16 +261,14 @@
       ruutu.checked = !piilotetut.has(ruutu.value);
     }
     const maara = nimet.filter((nimi) => piilotetut.has(nimi)).length;
-    paneeli.maara = onnistuu ? maara : 0;
-    paneeli.avaa.textContent = paneeli.maara ? `Sarakkeet (${maara} piilossa)` : 'Sarakkeet';
-    const viesti = onnistuu ? OHJE
-      : 'Tästä taulukosta ei voi piilottaa valittuja sarakkeita, koska siinä on yhdistettyjä soluja. Kaikki sarakkeet näkyvät.';
-    if (paneeli.viesti.textContent !== viesti) paneeli.viesti.textContent = viesti;
+    paneeli.maara = maara;
+    paneeli.avaa.textContent = maara ? `Sarakkeet (${maara} piilossa)` : 'Sarakkeet';
+    if (!paneeli.vedetaan) paneeli.sijoita(paikka);
   }
 
   function pysayta() {
     naytaKaikki();
-    paneeli?.isanta.remove();
+    paneeli?.poista();
     paneeli = null;
   }
 
@@ -183,9 +278,8 @@
       const loydetyt = POLKU.test(location.pathname) ? taulukot() : [];
       if (!loydetyt.length) { pysayta(); return; }
       const piilotetut = new Set(Array.isArray(asetukset.piilotetut) ? asetukset.piilotetut : []);
-      const tulokset = loydetyt.map((taulukko) => rajaa(taulukko, piilotetut));
-      paivitaPaneeli([...new Set(tulokset.flatMap(({ nimet }) => nimet))], piilotetut,
-        tulokset.every(({ onnistuu }) => onnistuu));
+      const nimet = new Set(loydetyt.flatMap((taulukko) => rajaa(taulukko, piilotetut)));
+      paivitaPaneeli([...nimet], piilotetut, asetukset.paikka);
     },
     pysayta,
     tila() {

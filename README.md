@@ -6,7 +6,7 @@ Chrome- ja Edge-lisäosa, joka tuo tärkeät kohdat esiin Wilmassa ja itslearnin
 |---|---|---|
 | Keskeneräiset suoritukset | Wilma | Keskeneräinen suoritus näkyy vaaleanpunaisena. Keltainen (O) tarkoittaa, että suoritus etenee mutta ei ole valmis. |
 | Arvioimattomat palautukset | itslearning, arviointimatriisi | Palautus, jota ei ole arvioitu, näkyy keltaisena. |
-| Sarakkeiden valinta | Wilma, tuntimerkinnät | **Sarakkeet**-painikkeesta valitaan, mitkä sarakkeet näkyvät. |
+| Sarakkeiden valinta | Wilma, tuntimerkinnät | **Sarakkeet**-painikkeesta valitaan, mitkä sarakkeet näkyvät. Painikkeen voi siirtää vetämällä. |
 
 Korostus on vihje. Tarkista tieto aina Wilmasta tai itslearningista.
 
@@ -22,4 +22,4 @@ Uusi versio tulee käyttöön, kun avaat lisäosan valikon. Lataa sen jälkeen W
 
 ## Tietosuoja
 
-Lisäosa lukee avoinna olevaa sivua selaimessa, jotta se löytää korostettavat kohdat. Se ei lähetä mitään eikä tallenna opiskelijoiden tietoja. Selaimeen tallentuu, mitkä apurit ovat päällä ja mitkä sarakkeet on piilotettu.
+Lisäosa lukee avoinna olevaa sivua selaimessa, jotta se löytää korostettavat kohdat. Se ei lähetä mitään eikä tallenna opiskelijoiden tietoja. Selaimeen tallentuu, mitkä apurit ovat päällä ja mitkä sarakkeet on piilotettu ja missä Sarakkeet-painike on.

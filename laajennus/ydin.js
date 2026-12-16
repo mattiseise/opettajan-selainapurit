@@ -59,7 +59,7 @@
     ajaKaikki();
   });
 
-  const lueAsetukset = () => chrome.storage.local.get(['paalla', 'piilotetut'])
+  const lueAsetukset = () => chrome.storage.local.get(['paalla', 'piilotetut', 'paikka'])
     .then((tallennetut) => { asetukset = tallennetut; ajaKaikki(); });
 
   // Takaisin-painike voi tuoda sivun muistista, jolloin asetukset ovat voineet vaihtua välissä.
