@@ -122,6 +122,7 @@
       if (!paneeli) return;
       paneeli.viesti.textContent = 'Lisäosa on päivittynyt. Lataa sivu uudelleen.';
       paneeli.avaa.textContent = 'Sarakkeet';
+      paneeli.kaikki.disabled = true;
       paneeli.lista.querySelectorAll('input').forEach((ruutu) => { ruutu.checked = true; });
     }
   }
@@ -138,7 +139,7 @@
     const lista = luo('ul');
     const viesti = luo('p', { textContent: OHJE });
     viesti.setAttribute('role', 'status');
-    const kaikki = luo('button', { type: 'button', className: 'paa', textContent: 'Näytä kaikki' });
+    const kaikki = luo('button', { type: 'button', className: 'paa', textContent: 'Piilota kaikki' });
     const otsikko = luo('h2', { id: 'otsikko', textContent: 'Näkyvät sarakkeet' });
     const osio = luo('section', { id: 'valinnat', hidden: true }, otsikko, lista, kaikki,
       viesti);
@@ -227,13 +228,17 @@
       nayta(false);
       avaa.focus();
     });
-    kaikki.addEventListener('click', (tapahtuma) => { if (tapahtuma.isTrusted) tallenna([]); });
+    // Jos jokin sarake on piilossa, painike näyttää kaikki. Muuten se piilottaa kaikki.
+    kaikki.addEventListener('click', (tapahtuma) => {
+      if (tapahtuma.isTrusted) tallenna(oma.maara ? [] : [...new Set([...oma.piilotetut, ...oma.sarakkeet])]);
+    });
     const tyyli = new CSSStyleSheet();
     tyyli.replaceSync(TYYLI);
     juuri.adoptedStyleSheets = [tyyli];
     juuri.append(palkki, osio);
     document.body.append(isanta);
-    const oma = { isanta, avaa, lista, viesti, sijoita, nimet: '', piilotetut: new Set(), vedetaan: false,
+    const oma = { isanta, avaa, lista, kaikki, viesti, sijoita, nimet: '', sarakkeet: [], maara: 0,
+      piilotetut: new Set(), vedetaan: false,
       poista() { removeEventListener('resize', ikkunaMuuttui); isanta.remove(); } };
     return oma;
   }
@@ -242,6 +247,7 @@
     if (paneeli && !paneeli.isanta.isConnected) { paneeli.poista(); paneeli = null; }
     paneeli ??= luoPaneeli();
     paneeli.piilotetut = piilotetut;
+    paneeli.sarakkeet = nimet;
     const avain = JSON.stringify(nimet);
     if (paneeli.nimet !== avain) {
       paneeli.nimet = avain;
@@ -262,6 +268,7 @@
     }
     const maara = nimet.filter((nimi) => piilotetut.has(nimi)).length;
     paneeli.maara = maara;
+    paneeli.kaikki.textContent = maara ? 'Näytä kaikki' : 'Piilota kaikki';
     paneeli.avaa.textContent = maara ? `Sarakkeet (${maara} piilossa)` : 'Sarakkeet';
     if (!paneeli.vedetaan) paneeli.sijoita(paikka);
   }
