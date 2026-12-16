@@ -14,4 +14,4 @@ Chrome- ja Edge-lisäosa Business Collegen opettajille. Koodi on kansiossa `laaj
 
 ## Muutoksen jälkeen
 
-Nosta versio tiedostossa `laajennus/manifest.json`, tarkista että lisäosa latautuu ilman virheitä, ja tee paketti komennolla `uv run --with playwright==1.64.1 python scripts/pakkaa.py`. Jakelu kaupan kautta tai kollegoille vaatii Matin luvan.
+Nosta versio tiedostossa `laajennus/manifest.json` (ilman sitä Matin asennus ei päivity), tarkista että lisäosa latautuu ilman virheitä, ja tee paketti komennolla `uv run --with playwright==1.64.1 python scripts/pakkaa.py`. Jakelu kaupan kautta tai kollegoille vaatii Matin luvan.

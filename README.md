@@ -18,7 +18,7 @@ Korostus on vihje. Tarkista tieto aina Wilmasta tai itslearningista.
 4. Kytke vastaavat Tampermonkey-skriptit pois päältä, jotta korostukset eivät tule kahteen kertaan.
 5. Lataa avoinna olevat Wilman ja itslearningin sivut uudelleen.
 
-Kun koodi muuttuu, paina lisäosan kortissa päivityspainiketta ja lataa sivut uudelleen.
+Uusi versio tulee käyttöön, kun avaat lisäosan valikon. Lataa sen jälkeen Wilman ja itslearningin sivut uudelleen. Pidä kehittäjätila päällä: ilman sitä Chrome poistaa kansiosta asennetun lisäosan käytöstä. Automaattinen päivitys on vain kansiosta asennetussa versiossa, ei kauppaan menevässä paketissa.
 
 ## Tietosuoja
 

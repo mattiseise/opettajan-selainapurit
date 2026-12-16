@@ -11,7 +11,7 @@ body { width: 340px; margin: 0; background: #f4f5f2; color: #000;
 header { padding: 16px; background: #3f1424; color: #f4f5f2; }
 h1 { margin: 0; font: 700 20px/1.2 "Bricolage Grotesque", Arial, sans-serif; }
 p { margin: 0; }
-#sivu { margin: 16px 16px 0; padding: 10px 12px; border-left: 4px solid #3f1424; background: #eae3da; }
+.ilmoitus { margin: 16px 16px 0; padding: 10px 12px; border-left: 4px solid #3f1424; background: #eae3da; }
 ul { margin: 0; padding: 4px 16px; list-style: none; }
 li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; }
 li + li { border-top: 1.5px solid rgba(63, 20, 36, .2); }

@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "laajennus"
+KOKEILU = "kokeilu.js"  # automaattinen päivitys vain kansiosta asennetussa versiossa
 KOOT = (16, 32, 48, 128)
 # Taulukko, jonka yksi rivi on korostettu. Värit Business Collegen paletista.
 SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="{k}" height="{k}">
@@ -39,8 +40,17 @@ def main() -> None:
     kohde.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(kohde, "w", zipfile.ZIP_DEFLATED) as paketti:
         for polku in sorted(SOURCE.rglob("*")):
-            if polku.is_file() and not polku.name.startswith("."):
-                paketti.write(polku, polku.relative_to(SOURCE))
+            if not polku.is_file() or polku.name.startswith(".") or polku.name == KOKEILU:
+                continue
+            nimi = str(polku.relative_to(SOURCE))
+            if nimi == "valikko/valikko.html":
+                sivu = polku.read_text(encoding="utf-8")
+                rivi = f'  <script src="{KOKEILU}"></script>\n'
+                if rivi not in sivu:
+                    raise SystemExit(f"{nimi}: riviä {rivi.strip()} ei löydy")
+                paketti.writestr(nimi, sivu.replace(rivi, ""))
+            else:
+                paketti.write(polku, nimi)
     print(f"OK {kohde.relative_to(ROOT)}")
 
 
