@@ -15,3 +15,7 @@ Chrome- ja Edge-lisäosa Business Collegen opettajille. Koodi on kansiossa `laaj
 ## Muutoksen jälkeen
 
 Nosta versio tiedostossa `laajennus/manifest.json` (ilman sitä Matin asennus ei päivity), tarkista että lisäosa latautuu ilman virheitä, ja tee paketti komennolla `uv run --with playwright==1.64.1 python scripts/pakkaa.py`. Jakelu kaupan kautta tai kollegoille vaatii Matin luvan.
+
+Matin oma asennus ladataan suoraan repon kansiosta `laajennus`. Se päivittyy itsestään, kun versio nousee ja valikko avataan (`valikko/kokeilu.js`). Paketista tämä tiedosto jätetään pois.
+
+`README.md` on opettajan ja IT:n käyttöohje. Päivitä se, kun toiminta, oikeudet tai tallennettavat tiedot muuttuvat. Jaettava zip viedään GitHubin Releases-sivulle.
