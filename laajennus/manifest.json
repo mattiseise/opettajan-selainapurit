@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Opettajan selainapurit",
+  "version": "0.1.0",
+  "description": "Korostaa Wilman keskeneräiset suoritukset ja itslearningin arvioimattomat palautukset sekä piilottaa turhat sarakkeet.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "ikonit/ikoni-16.png",
+    "32": "ikonit/ikoni-32.png",
+    "48": "ikonit/ikoni-48.png",
+    "128": "ikonit/ikoni-128.png"
+  },
+  "action": {
+    "default_title": "Opettajan selainapurit",
+    "default_popup": "valikko/valikko.html",
+    "default_icon": {
+      "16": "ikonit/ikoni-16.png",
+      "32": "ikonit/ikoni-32.png"
+    }
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://bc.inschool.fi/*"],
+      "js": ["ydin.js", "apurit/suoritukset.js", "apurit/sarakkeet.js"],
+      "css": ["apurit/korostus.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://space.itslearning.com/*"],
+      "js": ["ydin.js", "apurit/palautukset.js"],
+      "css": ["apurit/korostus.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

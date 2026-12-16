@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <title>Opettajan selainapurit</title>
+  <link rel="stylesheet" href="valikko.css">
+</head>
+<body>
+  <header><h1>Opettajan selainapurit</h1></header>
+  <main>
+    <p id="sivu" role="status" hidden></p>
+    <ul>
+      <li>
+        <label for="suoritukset">Keskeneräiset suoritukset</label>
+        <input type="checkbox" role="switch" id="suoritukset" aria-describedby="suoritukset-kuvaus suoritukset-tila">
+        <p id="suoritukset-kuvaus">Wilma: keskeneräinen suoritus näkyy vaaleanpunaisena ja O-merkintä keltaisena.</p>
+        <p class="tila" id="suoritukset-tila"></p>
+      </li>
+      <li>
+        <label for="palautukset">Arvioimattomat palautukset</label>
+        <input type="checkbox" role="switch" id="palautukset" aria-describedby="palautukset-kuvaus palautukset-tila">
+        <p id="palautukset-kuvaus">itslearning: palautus, jota ei ole arvioitu, näkyy keltaisena.</p>
+        <p class="tila" id="palautukset-tila"></p>
+      </li>
+      <li>
+        <label for="sarakkeet">Sarakkeiden valinta</label>
+        <input type="checkbox" role="switch" id="sarakkeet" aria-describedby="sarakkeet-kuvaus sarakkeet-tila">
+        <p id="sarakkeet-kuvaus">Wilma: valitse tuntimerkinnöissä, mitkä sarakkeet näkyvät.</p>
+        <p class="tila" id="sarakkeet-tila"></p>
+      </li>
+    </ul>
+  </main>
+  <footer>
+    <p>Korostus on vihje. Tarkista tieto aina Wilmasta tai itslearningista.</p>
+    <p>Lisäosa ei tallenna eikä lähetä opiskelijoiden tietoja. Versio <span id="versio"></span></p>
+  </footer>
+  <script src="valikko.js"></script>
+</body>
+</html>
