@@ -1,13 +1,14 @@
-/* Korostus on aina sekä väri että reunaviiva, jotta sen erottaa ilman värinäköä. */
+/*
+ * Wilmassa vaihtuu vain taustaväri: merkinnän kirjaimet (ES, O) kertovat saman ilman väriä.
+ * itslearningissa korostuksella on myös reunaviiva, koska solussa ei ole muuta erottavaa tekstiä.
+ */
 
 html[data-apuri-suoritukset] a[href].failed {
   background-color: #ffc0cb !important;
-  box-shadow: inset 6px 0 0 #8f1239 !important;
 }
 
 [data-apuri-o-merkinta] {
   background-color: #ffff00 !important;
-  box-shadow: inset 6px 0 0 #4a3f00 !important;
 }
 
 [data-apuri-arvioimatta] {
